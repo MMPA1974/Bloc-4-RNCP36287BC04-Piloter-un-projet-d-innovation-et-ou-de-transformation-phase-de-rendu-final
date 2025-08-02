@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parcours Interactif - Bloc 4 : RNCP36287BC04</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Midnight Amber (Dark Slate/Amber, Light Slate Text, Amber Accent) -->
+    <!-- Application Structure Plan: An enhanced interactive dashboard. The top section presents the 5 core competencies as clickable cards. Clicking a card reveals a detailed accordion below, now enriched with more detailed, concrete examples to clarify expectations. Below this, a new interactive quiz module tests understanding with a step-by-step, feedback-driven flow. This structure separates learning from assessment while keeping everything on one page for a cohesive experience. -->
+    <!-- Visualization & Content Choices: Competencies are interactive cards (HTML/CSS/JS). Examples are integrated as styled blockquotes. The quiz is a custom JS component showing one question at a time. Goal: Organize/Inform/Assess. Method: Vanilla JS for all interactions. Interaction: Click-to-reveal details, click-to-answer quiz. Justification: This multi-layered approach allows users to first learn and explore, then self-assess their understanding in a guided manner, reinforcing the key certification vocabulary. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .pathway-item {
+            transition: all 0.3s ease;
+        }
+        .pathway-item.active {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(251 191 36 / 0.1), 0 4px 6px -4px rgb(251 191 36 / 0.1);
+        }
+        .details-section {
+            display: none;
+            border-left: 3px solid;
+            transition: all 0.5s ease-in-out;
+        }
+        .details-section.show {
+            display: block;
+        }
+        .quiz-option.correct {
+            background-color: #16a34a; /* green-600 */
+            color: white;
+            border-color: #15803d; /* green-700 */
+        }
+        .quiz-option.incorrect {
+            background-color: #dc2626; /* red-600 */
+            color: white;
+            border-color: #b91c1c; /* red-700 */
+        }
+        .quiz-option:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        .shake {
+            animation: shake 0.5s;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-300">
+
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <header class="text-center mb-12">
+            <h1 class="text-3xl md:text-4xl font-bold text-amber-400">🚀 Bloc 4 : RNCP36287BC04</h1>
+            <p class="mt-2 text-lg text-slate-300">Piloter un projet d’innovation et/ou de transformation jusqu'à la phase de rendu final</p>
+            <p class="mt-4 max-w-3xl mx-auto text-slate-400">
+                Après la stratégie, place à l'action ! Ce bloc vous apprend à matérialiser vos idées, à gérer le projet au quotidien et à mesurer concrètement son succès jusqu'à la livraison.
+            </p>
+        </header>
+
+        <main>
+            <div id="pathway-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            </div>
+
+            <div id="details-container" class="mt-10">
+            </div>
+        </main>
+
+        <section id="quiz-section" class="mt-20 bg-slate-800 p-8 rounded-lg shadow-inner">
+            <div id="quiz-intro" class="text-center">
+                <h2 class="text-2xl font-bold text-amber-400">🎓 Testez votre compréhension</h2>
+                <p class="mt-2 text-slate-400">Avez-vous bien compris les attentes de ce bloc ? Répondez à ces 7 questions pour le vérifier.</p>
+                <button id="start-quiz-btn" class="mt-6 bg-amber-500 text-slate-900 font-bold py-2 px-6 rounded-lg hover:bg-amber-400 transition-colors">Commencer le Quiz</button>
+            </div>
+            <div id="quiz-container" class="hidden">
+                <div id="question-container" class="mb-6">
+                    <p id="question-text" class="text-xl font-semibold text-slate-100"></p>
+                </div>
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                </div>
+                <div id="feedback-container" class="mt-6 p-4 rounded-lg hidden">
+                    <p id="feedback-text" class="font-semibold"></p>
+                    <p id="feedback-explanation" class="mt-2 text-sm"></p>
+                </div>
+                <div class="mt-6 text-right">
+                    <button id="next-question-btn" class="bg-slate-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-slate-500 transition-colors hidden">Question Suivante →</button>
+                </div>
+            </div>
+             <div id="quiz-end" class="text-center hidden">
+                <h2 class="text-2xl font-bold text-green-400">🎉 Bravo ! Vous avez terminé le quiz !</h2>
+                <p class="mt-2 text-slate-300">Vous avez maintenant une vision claire des compétences et livrables attendus pour ce bloc.</p>
+                <button id="restart-quiz-btn" class="mt-6 bg-amber-500 text-slate-900 font-bold py-2 px-6 rounded-lg hover:bg-amber-400 transition-colors">Recommencer</button>
+            </div>
+        </section>
+
+        <footer class="text-center mt-16 text-sm text-slate-500">
+            <p>Outil d'aide à la visualisation du parcours de certification.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const pathwayData = [
+                {
+                    id: 1,
+                    competency: "Réaliser le prototypage créatif",
+                    icon: "✍️",
+                    description: "Il s'agit de donner une forme tangible à vos idées. Un prototype n'est pas le produit final, mais une version simplifiée (dessin, maquette interactive, animation) qui permet de tester, de communiquer une vision et de recueillir des avis très tôt dans le projet, en se basant sur les besoins UX (expérience utilisateur).",
+                    example: {
+                        title: "Exemple Concret 💡",
+                        details: "Pour l'application 'ArtisanFrais', vous pourriez créer une maquette cliquable avec un outil comme Figma. Cette maquette montrerait les 3 écrans principaux (accueil, page produit, panier) sans être fonctionnelle. L'objectif est de présenter visuellement le parcours utilisateur et le concept avant d'écrire une seule ligne de code."
+                    },
+                    evaluations: [
+                        { 
+                            title: "Mise en situation : Cheminement du concept",
+                            details: "Vous devez présenter visuellement (ex: via un diaporama) l'évolution de votre concept, depuis l'idée initiale jusqu'au prototype, en expliquant vos choix créatifs à chaque étape."
+                        },
+                        { 
+                            title: "Mise en situation : Présentation de maquette",
+                            details: "Vous devez présenter une maquette (virtuelle ou papier) de votre solution, en expliquant son fonctionnement du point de vue de l'utilisateur."
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    competency: "Concevoir et réaliser la solution",
+                    icon: "🛠️",
+                    description: "Cette compétence va au-delà du prototype. Il s'agit de développer la solution réelle en tenant compte de toutes les contraintes : les besoins clients validés, mais aussi les aspects techniques, environnementaux et sociétaux. C'est la phase de production concrète.",
+                    example: {
+                        title: "Exemple Concret 💡",
+                        details: "Pour 'ArtisanFrais', cela impliquerait de développer l'application. Vous devriez justifier le choix d'un hébergeur 'vert' (critère environnemental) et vous assurer que l'application respecte le RGPD pour les données clients (critère sociétal/légal). Le protocole d'études terrain pourrait être une série de tests d'utilisabilité en conditions réelles avec 5 utilisateurs pour valider l'ergonomie."
+                    },
+                    evaluations: [
+                        { 
+                            title: "Mise en situation : Protocole d'études terrain",
+                            details: "Vous devez mettre en place et expliciter un protocole d'études terrain (ex: tests d'utilisabilité, entretiens) pour valider que la solution développée répond bien aux besoins."
+                        }
+                    ]
+                },
+                {
+                    id: 3,
+                    competency: "Piloter des revues de projet",
+                    icon: "🤝",
+                    description: "Un projet n'est pas un long fleuve tranquille. Les revues de projet sont des réunions clés pour faire le point, s'assurer que tout le monde est aligné, prendre des décisions et documenter les changements. C'est le cœur du pilotage et de la gouvernance.",
+                    example: {
+                        title: "Exemple Concret 💡",
+                        details: "Vous organisez une revue de projet à la fin du sprint de développement. Vous invitez le client, le développeur et le marketeur. L'ordre du jour : 1. Démo des nouvelles fonctionnalités. 2. Point sur le budget et le planning. 3. Décision sur la priorisation des prochaines tâches. Un compte-rendu avec les décisions est envoyé à tous après la réunion."
+                    },
+                    evaluations: [
+                        { 
+                            title: "Projet professionnel : Organisation de revues de projet",
+                            details: "Vous devez fournir les preuves de l'organisation de revues de projet (ex: invitations, ordres du jour, comptes-rendus) à différentes étapes clés du processus de conception."
+                        }
+                    ]
+                },
+                {
+                    id: 4,
+                    competency: "Évaluer l'atteinte des objectifs",
+                    icon: "🎯",
+                    description: "Le projet est-il un succès ? Cette compétence consiste à répondre à cette question de manière objective, en comparant les résultats obtenus aux objectifs fixés au départ (cahier des charges, KPIs) et en mesurant la satisfaction des utilisateurs.",
+                    example: {
+                        title: "Exemple Concret 💡",
+                        details: "Objectif initial : 'Augmenter de 20% le taux de ré-achat'. Après 1 mois de lancement, vous analysez les données et constatez une augmentation de 25%. Vous menez aussi un sondage de satisfaction qui obtient une note de 8/10. Vous présentez un rapport au commanditaire concluant que l'objectif est dépassé."
+                    },
+                    evaluations: [
+                        { 
+                            title: "Projet professionnel : Évaluation des objectifs",
+                            details: "Vous devez produire un rapport qui évalue l’atteinte des objectifs à partir des résultats de tests (ex: A/B testing, analyse de données, sondages) effectués sur la solution."
+                        }
+                    ]
+                },
+                {
+                    id: 5,
+                    competency: "Piloter l'amélioration continue",
+                    icon: "🔄",
+                    description: "Un projet n'est jamais vraiment 'fini'. Le piloter en mode itératif, c'est planifier son évolution future. Cela signifie analyser les retours, identifier les axes d'amélioration et construire une feuille de route (roadmap) pour les prochaines versions.",
+                    example: {
+                        title: "Exemple Concret 💡",
+                        details: "Les tests ont montré que les clients aimeraient un système de parrainage. Vous explicitez votre démarche : 1. Analyser la demande. 2. Estimer le coût de développement. 3. Prioriser cette fonctionnalité dans la roadmap du prochain trimestre. 4. Définir les KPIs pour mesurer son succès futur."
+                    },
+                    evaluations: [
+                        { 
+                            title: "Mise en situation : Démarche itérative",
+                            details: "Vous devez expliciter, à l'oral ou à l'écrit, votre démarche itérative pour l’amélioration continue du projet, en présentant un plan d'évolution."
+                        }
+                    ]
+                }
+            ];
+
+            const pathwayContainer = document.getElementById('pathway-container');
+            const detailsContainer = document.getElementById('details-container');
+
+            pathwayData.forEach(item => {
+                const pathwayItem = document.createElement('div');
+                pathwayItem.className = 'pathway-item cursor-pointer bg-slate-800 p-6 rounded-lg shadow-md hover:shadow-xl border-b-4 border-slate-700 hover:border-amber-500';
+                pathwayItem.dataset.id = item.id;
+                pathwayItem.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="text-3xl mr-4">${item.icon}</div>
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-100">${item.competency}</h3>
+                        </div>
+                    </div>
+                `;
+                pathwayContainer.appendChild(pathwayItem);
+
+                const detailsSection = document.createElement('div');
+                detailsSection.id = `details-${item.id}`;
+                detailsSection.className = 'details-section bg-slate-800/50 p-8 rounded-lg shadow-lg border-amber-500';
+                
+                let evaluationsHtml = '';
+                item.evaluations.forEach(evaluation => {
+                    evaluationsHtml += `
+                        <div class="mt-4">
+                            <h4 class="font-bold text-xl text-amber-400">${evaluation.title}</h4>
+                            <p class="mt-2 text-slate-300">${evaluation.details}</p>
+                        </div>
+                    `;
+                });
+
+                detailsSection.innerHTML = `
+                    <div class="flex items-start">
+                         <div class="text-5xl mr-6">${item.icon}</div>
+                         <div>
+                            <h3 class="font-bold text-2xl text-slate-100">${item.competency}</h3>
+                            <p class="mt-2 text-slate-400">${item.description}</p>
+                         </div>
+                    </div>
+                    <blockquote class="mt-6 p-4 bg-slate-700/50 border-l-4 border-amber-400 rounded-r-lg">
+                        <p class="font-bold text-amber-300">${item.example.title}</p>
+                        <p class="mt-1 text-slate-300 italic">${item.example.details}</p>
+                    </blockquote>
+                    <hr class="my-6 border-slate-700">
+                    <div>
+                        <h4 class="font-semibold text-xl text-slate-200">Modalités d'évaluation associées</h4>
+                        ${evaluationsHtml}
+                    </div>
+                `;
+                detailsContainer.appendChild(detailsSection);
+            });
+
+            const pathwayItems = document.querySelectorAll('.pathway-item');
+            const allDetailsSections = document.querySelectorAll('.details-section');
+
+            pathwayItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const targetId = this.dataset.id;
+                    const targetDetails = document.getElementById(`details-${targetId}`);
+                    const wasActive = this.classList.contains('active');
+                    pathwayItems.forEach(i => i.classList.remove('active', 'border-amber-500'));
+                    allDetailsSections.forEach(s => s.classList.remove('show'));
+                    if (!wasActive) {
+                        this.classList.add('active', 'border-amber-500');
+                        targetDetails.classList.add('show');
+                    }
+                });
+            });
+
+            // --- QUIZ LOGIC ---
+            const quizData = [
+                {
+                    question: "Quelle est la principale différence entre un prototype et une maquette ?",
+                    options: ["Aucune, c'est la même chose", "Le prototype est souvent statique (dessin), la maquette est interactive (cliquable)", "Le prototype est le produit final, la maquette est une idée", "La maquette est toujours en noir et blanc"],
+                    correct: 1,
+                    explanation: "C'est une distinction clé ! Un prototype peut être un simple dessin. Une maquette, surtout dans le digital, est souvent interactive (même si elle n'est pas connectée à une base de données) pour simuler l'expérience utilisateur (UX)."
+                },
+                {
+                    question: "Piloter une 'revue de projet' sert avant tout à...",
+                    options: ["Discuter de la météo", "Valider les congés de l'équipe", "S'assurer que le projet est sur la bonne voie et prendre des décisions clés", "Faire une démonstration aux concurrents"],
+                    correct: 2,
+                    explanation: "Exactement. C'est un point de synchronisation essentiel pour la gouvernance du projet : on vérifie l'avancement, on résout les blocages et on s'assure que tout le monde (client, équipe) partage la même vision."
+                },
+                {
+                    question: "Pour 'évaluer l'atteinte des objectifs', sur quel document principal vous basez-vous pour comparer les résultats ?",
+                    options: ["Les factures des fournisseurs", "Le cahier des charges initial et les KPIs définis", "Les comptes-rendus de réunion", "Le CV du chef de projet"],
+                    correct: 1,
+                    explanation: "Parfait. L'évaluation doit être objective. On compare les résultats concrets (chiffres, fonctionnalités livrées) aux objectifs qui ont été fixés et contractualisés au tout début du projet dans le cahier des charges."
+                },
+                {
+                    question: "La 'démarche itérative' signifie que...",
+                    options: ["Le projet est parfait du premier coup et ne change jamais", "On travaille par cycles courts (itérations) pour améliorer le produit progressivement", "On ne demande jamais l'avis des utilisateurs", "On livre le projet avec 2 ans de retard"],
+                    correct: 1,
+                    explanation: "Très bien. L'approche itérative (au cœur des méthodes Agile) consiste à construire, tester et améliorer le produit par petits bouts, plutôt que de vouloir tout faire d'un coup. Cela permet de s'adapter en continu."
+                },
+                 {
+                    question: "Un 'protocole d'études terrain' est un document qui...",
+                    options: ["Décrit comment vous allez tester votre solution avec de vrais utilisateurs", "Liste les restaurants près du bureau", "Est un contrat de travail", "Détaille le code source de l'application"],
+                    correct: 0,
+                    explanation: "Excellent ! Le protocole formalise votre méthode de test : qui allez-vous interroger ? Dans quel contexte ? Quelles tâches leur demanderez-vous d'accomplir ? Quels critères allez-vous observer ? C'est un gage de rigueur."
+                },
+                {
+                    question: "Lequel de ces éléments est un exemple de pilotage de l'amélioration continue ?",
+                    options: ["Ignorer les bugs signalés par les utilisateurs", "Construire une 'roadmap' avec les futures fonctionnalités", "Arrêter le projet juste après le lancement", "Faire une seule version du produit"],
+                    correct: 1,
+                    explanation: "Juste. L'amélioration continue, c'est penser à l'avenir. La roadmap (ou feuille de route) est l'outil parfait pour planifier et communiquer sur les évolutions futures du produit, basées sur les retours et la stratégie."
+                },
+                {
+                    question: "Pourquoi la documentation (comptes-rendus, décisions) est-elle si importante dans les revues de projet ?",
+                    options: ["Pour le plaisir d'écrire", "Pour garder une trace écrite des décisions et éviter les malentendus", "Ce n'est pas important", "Pour la donner aux stagiaires"],
+                    correct: 1,
+                    explanation: "Absolument. 'Les paroles s'envolent, les écrits restent'. Un compte-rendu de décision évite les 'je croyais que nous avions dit...' et assure que tout le monde avance sur la base des mêmes informations validées."
+                }
+            ];
+
+            const startBtn = document.getElementById('start-quiz-btn');
+            const quizIntro = document.getElementById('quiz-intro');
+            const quizContainer = document.getElementById('quiz-container');
+            const quizEnd = document.getElementById('quiz-end');
+            const restartBtn = document.getElementById('restart-quiz-btn');
+            const questionText = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const feedbackContainer = document.getElementById('feedback-container');
+            const feedbackText = document.getElementById('feedback-text');
+            const feedbackExplanation = document.getElementById('feedback-explanation');
+            const nextBtn = document.getElementById('next-question-btn');
+            
+            let currentQuestionIndex = 0;
+            let answered = false;
+            let timerInterval;
+
+            function startQuiz() {
+                currentQuestionIndex = 0;
+                quizIntro.classList.add('hidden');
+                quizEnd.classList.add('hidden');
+                quizContainer.classList.remove('hidden');
+                displayQuestion();
+            }
+
+            function displayQuestion() {
+                answered = false;
+                const question = quizData[currentQuestionIndex];
+                questionText.textContent = `Question ${currentQuestionIndex + 1}/${quizData.length}: ${question.question}`;
+                optionsContainer.innerHTML = '';
+                feedbackContainer.classList.add('hidden');
+                nextBtn.classList.add('hidden');
+                clearInterval(timerInterval);
+
+                question.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.textContent = option;
+                    button.dataset.index = index;
+                    button.className = "quiz-option w-full p-4 bg-slate-700 rounded-lg text-left hover:bg-slate-600 transition-colors";
+                    button.addEventListener('click', handleOptionClick);
+                    optionsContainer.appendChild(button);
+                });
+            }
+
+            function handleOptionClick(e) {
+                if (answered) return;
+                answered = true;
+
+                const selectedIndex = parseInt(e.target.dataset.index);
+                const question = quizData[currentQuestionIndex];
+
+                if (selectedIndex === question.correct) {
+                    e.target.classList.add('correct');
+                    feedbackContainer.className = 'mt-6 p-4 rounded-lg bg-green-900/50';
+                    feedbackText.textContent = "✅ Bonne réponse !";
+                    feedbackExplanation.textContent = question.explanation;
+                    nextBtn.classList.remove('hidden');
+                } else {
+                    e.target.classList.add('incorrect');
+                    feedbackContainer.className = 'mt-6 p-4 rounded-lg bg-red-900/50 shake';
+                    feedbackText.textContent = "❌ Incorrect.";
+                    
+                    const allOptions = optionsContainer.querySelectorAll('.quiz-option');
+                    allOptions.forEach(btn => btn.disabled = true);
+
+                    let timeLeft = 60;
+                    feedbackExplanation.innerHTML = `Relisez attentivement le document. Vous pourrez retenter dans <strong>${timeLeft}</strong> secondes.`;
+
+                    timerInterval = setInterval(() => {
+                        timeLeft--;
+                        feedbackExplanation.innerHTML = `Relisez attentivement le document. Vous pourrez retenter dans <strong>${timeLeft}</strong> secondes.`;
+                        if (timeLeft <= 0) {
+                            clearInterval(timerInterval);
+                            feedbackContainer.classList.add('hidden');
+                            e.target.classList.remove('incorrect');
+                            allOptions.forEach(btn => btn.disabled = false);
+                            answered = false;
+                        }
+                    }, 1000);
+                }
+            }
+
+            function nextQuestion() {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizData.length) {
+                    displayQuestion();
+                } else {
+                    quizContainer.classList.add('hidden');
+                    quizEnd.classList.remove('hidden');
+                }
+            }
+            
+            startBtn.addEventListener('click', startQuiz);
+            nextBtn.addEventListener('click', nextQuestion);
+            restartBtn.addEventListener('click', startQuiz);
+        });
+    </script>
+</body>
+</html>
